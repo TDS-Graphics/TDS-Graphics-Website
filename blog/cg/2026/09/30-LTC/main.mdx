@@ -2,6 +2,7 @@
 title: Linearly Transformed Cosines 的数学动机
 authors: [BlueMicro233]
 tags: [cg]
+slug: /2026/09/30/cg/LTC
 date: 2026-09-30T18:19
 ---
 Linearly Transformed Cosines (LTC) 是实时渲染里常用的 PBR 面光反射技巧，它的核心思想是让余弦函数去近似 PBR 渲染里复杂的 BRDF。准确地说，LTC 不是简单地用个普通的余弦函数去拟合 BRDF，而是对余弦函数施加一个**线性变换**（伸缩/错切/旋转变换），这个变换和使其能够拟合**不同视角和不同粗糙度下的 BRDF 波瓣**。
@@ -21,4 +22,4 @@ https://dl.acm.org/doi/10.1145/2897824.2925895
 
 **实现效果**：https://www.bilibili.com/video/BV1QTu16qEBt/
 
-![Figure 1](../assets/2026-09-30-LTC/ltc1.png)
+![Figure 1](./assets/ltc1.png)

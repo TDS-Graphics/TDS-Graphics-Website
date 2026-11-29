@@ -2,6 +2,7 @@
 title: Reading Spatiotemporal reservoir resampling for real-time ray tracing with dynamic direct lighting
 authors: [Artichoke]
 tags: [cg]
+slug: /2026/10/28/cg/ReSTIR-DI
 date: 2026-11-02
 ---
 
@@ -305,13 +306,13 @@ def combine_reservoirs(q, reservoirs_list):
 
 ### 3.3 Spatial Reuse
 Reservoir Sampling 的可合并性使得在 RIS 中实现一种实用的计算复用算法成为可能 [Bitterli et al. 2020][^1] 。具体第一步是先使用 RIS 为每个像素 $q$ 生成 $M$ 个候选样本，并将得到的 Reservoir 存放在和图片尺寸一致的 Buffer 中，第二步，我们使用某种方法选择像素 $q$ 周围的 $k$ 个邻居（这些邻居已经被存放在 Buffer）Reservoir 并利用算法 4 将 $k$ 个邻居 Reservoir 合并到像素 $q$ 的 Reservoir 上并再次写入 Buffer。如下图，展示了 [Bitterli et al. 2020][^1] 对 Spatial Reuse 分别进行 0,1,2,4 次的结果。
-![Fig.1.](../assets/2026-10-28-ReSTIR-DI/1.png)
+![Fig.1.](./assets/1.png)
 显而易见的，我们可以对第二步进行多次以得到更好的渲染结果。进行一次的总时间复杂度是 $O(k+M)$ ，进行 $n$ 次的时间复杂度是 $O(nk+M)$ 但每个像素实际上能获得 $k^n \cdot M$ 个候选样本，这得到的提升是非常显著的。但是这种收益并非无限；最终，迭代复用会纳入附近像素的所有候选样本，图像质量便会停止提升 [Bitterli et al. 2020][^1]  。
 
 ### 3.4 Temporal Reuse
 虽然 ReSTIR 也能用于渲染静态图片，但是主要战场还是在实时动画序列中。在这种情况下图像通常不是孤立的，前一帧可以提供额外的候选样本用于复用。渲染完某一帧后我们可以存储该帧每个像素最终的 Reservoir 以便在下一帧中复用。随着时间的推移，新的一帧不断复用/合并前一帧的样本，最新的一帧不仅仅只是复用了上一帧的样本，因为如果前一帧复用了前前一帧的样本，那么最新一帧则相当于合并序列中所有先前帧的候选样本，这极大地提高了图像质量。下图展示了 [Bitterli et al. 2020][^1] 比较仅 Spatial Reuse 与 spatiotemporal reuse 的效果。
 
-![Fig.2.](../assets/2026-10-28-ReSTIR-DI/2.png)
+![Fig.2.](./assets/2.png)
 
 ### 3.5 Visibility Reuse
 虽然我们看似已经能得到一个很好的结果了是吧，“啊那只要我的 $M$ 足够大，候选样本足够多，重用次数足够多，随着时间的推进，我们是不是能得到一个好的结果？”。不幸的是，在目前即使拥有无限的候选样本，尽管随着 $M$ 趋向于无穷我们也不能得到一个好的结果，样本的分布会逼近我们的目标概率密度函数 $\hat{p}$ ，但是在实践中，通常 $\hat{p}$ 被选择为一个不能完美地采样 $f(x)$ 的 PDF（通常我们会将 $\hat{p}$  设置成 $\rho(x)L_e(x)G(x)$），这是由于 Visibility 项导致的。这意味着随着 $M$ 增大由 $V$ 项导致的噪声无法被处理。  

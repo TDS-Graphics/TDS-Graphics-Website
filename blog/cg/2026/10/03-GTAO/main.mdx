@@ -2,6 +2,7 @@
 title: 高质量实时环境光遮蔽
 authors: [BlueMicro233]
 tags: [cg]
+slug: /2026/10/03/cg/GTAO
 date: 2026-10-20T22:51
 ---
 
@@ -11,12 +12,12 @@ date: 2026-10-20T22:51
 
 我一开始就不想用 unity2022 自带的 SSAO，就自己实现了个 GTAO（SSILVB 是后来才实现的）：
 
-![GTAO in Unity](../assets/2026-10-20-GTAO/fig1.png)
+![GTAO in Unity](./assets/fig1.png)
 
 SSILVB 的实现效果（间接光照与 AO）：
 
-![SSILVB in Unity](../assets/2026-10-20-GTAO/ssilvb1.png)
-![SSILVB in Unity](../assets/2026-10-20-GTAO/ssilvb2.png)
+![SSILVB in Unity](./assets/ssilvb1.png)
+![SSILVB in Unity](./assets/ssilvb2.png)
 
 加上最近正好有写作欲，于是写下这篇文章。本文不仅是对环境光遮蔽的阐释，还梳理了整个环境光遮蔽技术的发展脉络和未来走向，希望对你有所帮助。
 
@@ -28,7 +29,7 @@ SSILVB 的实现效果（间接光照与 AO）：
 但是游戏不一样，尤其是对于移动端设备而言，硬件资源和帧时间预算摆在那里，我们不得不思考优化方法。
 在游戏领域最早是 Crytek 在著名的 ~显卡危机~ [《孤岛危机》(Crysis, 2007)](https://store.steampowered.com/app/17300/Crysis/) 上首次提出 **屏幕空间环境光遮蔽（Screen-Space Ambient Occlusion, SSAO）**，它的思想非常简单，就是在物体表面周围的一个半球/球区域内撒采样点，然后统计哪些点被挡住：
 
-![SSAO in Crytek](../assets/2026-10-20-GTAO/fig2.png)
+![SSAO in Crytek](./assets/fig2.png)
 >红色箭头方向是摄像机看过去的方向，这隐含着判断遮挡需要 Z-Buffer：如果采样点对应的深度值比 Z-Buffer 里记录的更深，就意味着该点被遮挡。
 
 更新一点的环境光遮蔽技术（HBAO, HBAO+, GTAO 等）都是 SSAO 家族的，都基于屏幕空间。除此之外就是基于世界空间的技术，例如基于距离场的 DFAO (Distance Field AO)、基于体素的 VXAO (Voxel AO) 以及光追（RTAO）。
@@ -69,7 +70,7 @@ $$
 
 这里很显而易见了，左侧的 $\frac{\int_{\Omega} V(\omega_i,p) \cos\theta_i \mathrm{d}\omega_i}{\pi}$ 就是从单位半球顶部投影下去的**可视区域面积和总面积的比值**，也即半球空间内的 **平均可见度 $V_{\mathrm{mean}}$** 。如果要找一个 AO 控制因子，那么就没有比它更合适的了。
 
-![Ratio](../assets/2026-10-20-GTAO/hemi_ssao.png)
+![Ratio](./assets/hemi_ssao.png)
 
 不过，为什么是 "$\approx$" ？因为积分中值定理要求函数 $f$ 在积分域上连续，而可见性函数 $V$ 是一个取值在 $\{0,1 \}$ 的阶跃函数，并不严格满足定理的成立条件。但 who cares!  ~数学家 vs 工程师，你们知道吗（~
 
@@ -87,7 +88,7 @@ $$
 
 其中，$\Omega(\mathbf{n})$ 表示以 $\mathbf{n}$ 为朝向的半球，$r_i$ 是采样位置偏移。
 
-![SSAO hemisphere](../assets/2026-10-20-GTAO/fig3.png)
+![SSAO hemisphere](./assets/fig3.png)
 
 将这些采样点投影到屏幕空间，查询对应位置的深度缓冲区，就可以据此判断采样点附近是否存在遮挡几何体（这个过程和 Shadow Mapping 的思想一致），最后做加权平均即可得到 AO 值。
 
@@ -147,7 +148,7 @@ $$
 
 变换后的半球如下：
 
-![GTAO 半球](../assets/2026-10-20-GTAO/gtaohemi.png)
+![GTAO 半球](./assets/gtaohemi.png)
 
 这里先解释 $h_1, h_2$ 是什么。 $h_1, h_2$ 就是所谓的 horizon（地平角），你可以想象站在一个山谷中间，你所在的点与山顶的连线就是 horizon，而山顶背后的那些起伏都不用管，对你而言它们都被山顶遮挡了。
 
