@@ -1,0 +1,40 @@
+---
+title: 一个 Shader 友好的随机数生成器
+authors: [BlueMicro233]
+tags: [cg]
+date: 2026-11-29T20:59
+---
+
+受到 GTA 6 的 Xbox Series S 版的影响（~最近在爽玩~），最近在研究 DirectX 12 实时硬件光线追踪。我们知道做光追很大一部分就是在做随机采样，于是随机数的生成就十分重要了。
+和 CPU 渲染器不同，GPU 渲染器的随机数生成是跑在 shader（着色器）程序上的，它是 GPU 专门并行执行的二进制，受到 GPU 执行模型和硬件的限制。
+
+一些 CPU 程序常用的生成器，例如 cpp 里面经典的 `std::mt19937`，它内部维护了一个包含 624 个 32 位整数的状态数组，而 GPU 线程的寄存器空间寸土寸金，
+不仅如此，它的状态更新也有点复杂。我们不可能在 shader 程序上面用这种级别的算法。
+
+所以这里给一个 shader 友好的随机数生成器，它的种子生成、状态更新的开销都非常低：
+
+```hlsl
+// 初始化随机种子
+uint initRand(uint val0, uint val1, uint backoff = 16)
+{
+	uint v0 = val0, v1 = val1, s0 = 0;
+
+	[unroll]
+	for (uint n = 0; n < backoff; n++)
+	{
+		s0 += 0x9e3779b9;
+		v0 += ((v1 << 4) + 0xa341316c) ^ (v1 + s0) ^ ((v1 >> 5) + 0xc8013ea4);
+		v1 += ((v0 << 4) + 0xad90777d) ^ (v0 + s0) ^ ((v0 >> 5) + 0x7e95761e);
+	}
+	return v0;
+}
+
+// 根据种子产生一个范围在 0 到 1 的随机数
+float nextRand(inout uint s)
+{
+	s = (1664525u * s + 1013904223u);
+	return float(s & 0x00FFFFFF) / float(0x01000000);
+}
+```
+
+初始化种子使用了一种分组加密算法，虽然指令数较多但还是快，寄存器消耗少并且全是 GPU 跑的最快的运算。初始化之后更新状态仅需 4 到 5 条 GPU 架构指令（目测就四条 `IMAD` + `LOP3` + `I2F` + `FMUL`）。
