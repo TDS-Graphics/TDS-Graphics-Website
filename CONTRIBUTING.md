@@ -24,6 +24,25 @@
 如果你想提交文档至 TDSG Website 可以根据 [环境搭建](#环境搭建)
 在你本机搭建好开发环境，遵守现有[目录结构](#目录结构) 创建 blog 并且编写内容，在 `authors.yml` 中添加你自己的作者信息，随后使用 [GitFlow](#工作流) 工作流提交 Pull Request 确保 website 能成功 build ,之后我们会对你的文章进行审核。
 
+### 创建 Blog
+
+1. 在 `blog/<分类>/<年>/<月>/<日>-<英文短名>/` 下新建 `main.mdx`，例如 `blog/cg/2026/12/02-HardwareRayTracing/main.mdx`。
+2. 在文件开头添加 front matter。`authors` 使用 `blog/authors.yml` 中已有的作者 ID；新作者需要先在该文件中添加信息。
+
+```md
+---
+title: 文章标题
+authors: [BlueMicro233]
+tags: [cg]
+slug: /2026/12/02/cg/HardwareRayTracing
+date: "2026-12-02T17:46"
+---
+
+从这里开始写正文。
+```
+
+`date` 使用 `YYYY-MM-DD`，需要时可追加 `THH:mm`；月、日、小时和分钟都要补足两位，例如 `2026-12-02T17:46`。为了控制文章列表中的摘要长度，在导语后添加 `<!-- truncate -->`。完成后运行 `npm start` 本地预览，并在提交前运行 `npm run build` 检查。
+
 ### 文档编写规范
 - 中文之间不加空格
 - 中文与英文、阿拉伯数字及 @ # $ % ^ & * . ( ) 等符号之间加空格

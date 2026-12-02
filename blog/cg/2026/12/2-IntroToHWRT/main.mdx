@@ -1,0 +1,52 @@
+---
+title: 实时硬件光线追踪 Part 0
+authors: [BlueMicro233]
+tags: [cg]
+slug: /2026/12/2/cg/2-IntroToHWRT
+date: 2026-12-02T17:46
+---
+
+> I wanted change and excitement and to shoot off in all directions myself, like the colored arrows from a Fourth of July rocket.
+> —— Sylvia Plath
+
+## 序
+实时光追的时代来了。自从 [NVIDIA 在 SIGGRAPH 2018](https://www.bilibili.com/video/BV1PW411d72K/) 首次介绍 RTX 实时光线追踪架构 "Turing" 后，这个趋势变得不可阻挡。
+
+> Turing 开启了游戏行业又一个黄金时代，它为玩家奉上只有光线追踪技术才能实现的高保真度，而此前大多数人认为仍需十年努力才可实现这一成果。
+> ——黄仁勋
+
+如今，主流的 PC、游戏主机甚至手机都包含光追的专用加速硬件。光追的普及速度与玩家手里的硬件相关。摩尔定律早就开始显露颓势，显卡大厂对主流/甜品价位显卡性能的提升放缓，这使得光追的普及比一些人预想的慢了一些。
+
+不过，截止至文章日期，光追或许真的可以说已经普及了——随着 GPU 性能、光追采样和降噪算法的持续进步，像 [《Pragmata》](https://www.nvidia.cn/geforce/news/pragmata-path-tracing-dlss-ray-reconstruction-multi-frame-gen/) 这样的游戏甚至已经用上了 **路径追踪**，
+这是一种在以往仅应用于影视行业的离线渲染算法，游戏的离线光照烘焙也经常使用，而现在变成了实时的，也就是仅花费 33.3 毫秒以下。
+
+更加重磅的炸弹莫过于不久前发售的《GTA 6》，光线追踪技术完美地融合进了这款游戏的美术，最低配的 Xbox Series S 主机上仍然保留了光线追踪反射和光线追踪全局光照
+，可见光追对于 GTA 6 的重要性。
+
+> Xbox Series S 的光追性能连 RTX 3050 的尾灯都看不到。
+
+对于我们而言，还有一点就是光线追踪技术非常地有趣。这不用赘述，TDSG Renderer 就是完全建立在光线追踪算法的基础上的，只不过它是一个 C++ 离线渲染器，现在我们要做的是实时光追，基于 DirectX 12 的图形 API。
+
+## 实时光追的基本限制
+实时意味着 30 FPS 以上，也就是渲染一帧的时间必须低于 33.3 毫秒，否则就会出现视觉上的不流畅。而离线渲染器一般渲染一幅画面就要花数个小时，这显然是无法接受的。
+
+<img
+  src={require('./assets/tdsg.png').default}
+  alt="TDSG"
+  width="60%"
+  style={{ display: 'block', margin: '0 auto 1.5rem' }}
+/>
+
+以上图像渲染自 TDSG Renderer，1024*1024 分辨率，每像素 128 次采样，在 24c24t 的 Core 9 275HX 上耗时 `35.766 s`。~放在二十年前的电脑上就会提升到以小时为单位了~
+
+另外，[@SHADER](https://tds-graphics.github.io/TDS-Graphics-Website/members/HH45137/) 曾尝试把 NVIDIA OptiX（一个 GPU 光追加速框架）移植到 TDSG Renderer 的后端。
+他以每像素 1024 次采样运行了一个在 Ryzen 9 5950X（16c32t）上耗时 `27.084 s` 的简易修改版 Cornell Box 场景，而接入 OptiX 的版本仅耗时 `1.704 s`，使用的 GPU 是桌面端 RTX 4070。
+
+不过，你也能发现，`1.704 s` 显然也不是个实时的数字，实时至少要求 `0.0333 s`。我们刚刚提到，我们每像素执行了 1024 次采样，how about 1 spp？做个简单但不准确的估计，$1.704 / 1024 = 0.001664$，
+这意味着理论上一秒能渲染 $\frac{1}{0.001664} \approx 600.96$ 帧，远远超过了实时的 30 帧最低要求！
+
+我们其实可以得出一个重要的结论：**实时光追的最大限制是采样数。** 虽然刚刚我们得出了非常夸张的帧数，但是必须清楚一点：**这只是一个 Cornell Box 复杂度的简单场景**，并且这只是 rendering，实际游戏里有各种 gameplay, simulation 的逻辑要跑，这些都要花时间。
+
+Epic Games 的 Daniel Wright 在 SIGGRAPH 2021 的一场名为 *Radiance Caching for Real-Time Global Illumination* 的演讲上提到，我们实际上**可承受的采样数只有每像素 0.5 次**。
+
+放在 2026 年可能略微超过了 1 次，但还是非常拮据。这就是现在的基本情况，但是我们已经可以做很多事了，敬请期待吧！
