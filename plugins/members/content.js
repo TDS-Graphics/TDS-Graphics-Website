@@ -101,4 +101,47 @@ async function loadMembers({siteDir, baseUrl = '/'}) {
   }));
 }
 
-module.exports = {loadMembers};
+function collectMemberPosts(blogPosts = []) {
+  const postsByAuthor = new Map();
+  const authorPages = new Map();
+
+  const sortedPosts = [...blogPosts]
+    .filter((post) => post?.metadata && !post.metadata.unlisted)
+    .sort((a, b) => new Date(b.metadata.date).getTime() - new Date(a.metadata.date).getTime());
+
+  for (const post of sortedPosts) {
+    const {metadata} = post;
+    const summary = {
+      id: post.id ?? metadata.permalink,
+      title: metadata.title,
+      permalink: metadata.permalink,
+      date: metadata.date instanceof Date ? metadata.date.toISOString() : String(metadata.date),
+      description: metadata.description ?? '',
+      tags: (metadata.tags ?? []).map((tag) => ({
+        label: tag.label,
+        permalink: tag.permalink,
+      })),
+    };
+
+    const seenAuthors = new Set();
+    for (const author of metadata.authors ?? []) {
+      const key = author?.key;
+      if (!key || seenAuthors.has(key)) {
+        continue;
+      }
+      seenAuthors.add(key);
+
+      if (author.page?.permalink && !authorPages.has(key)) {
+        authorPages.set(key, author.page.permalink);
+      }
+      if (!postsByAuthor.has(key)) {
+        postsByAuthor.set(key, []);
+      }
+      postsByAuthor.get(key).push(summary);
+    }
+  }
+
+  return {postsByAuthor, authorPages};
+}
+
+module.exports = {loadMembers, collectMemberPosts};

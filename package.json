@@ -7,7 +7,7 @@
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
     "build": "docusaurus build",
-    "test": "node --test plugins/members/content.test.js plugins/members/index.test.js",
+    "test": "node --test plugins/members/content.test.js plugins/members/index.test.js plugins/blog-excerpts/extract.test.js",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

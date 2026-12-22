@@ -188,3 +188,70 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.recentPostsSection {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.recentPostsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.recentPostsTitle {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.viewAllLink:focus-visible,
+.postListLink:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.viewAllLink {
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.postList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.postListItem {
+  margin: 0;
+}
+
+.postListLink {
+  display: inline-block;
+  color: var(--ifm-font-color-base);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+
+.postListLink:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 640px) {
+  .recentPostsSection {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+  }
+}

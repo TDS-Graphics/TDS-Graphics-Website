@@ -114,3 +114,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.blog-authors-posts-page main > header + hr {
+  display: none;
+}

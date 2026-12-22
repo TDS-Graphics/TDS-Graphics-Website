@@ -117,6 +117,7 @@ const config = {
   ],
 
   plugins: [
+    './plugins/blog-excerpts',
     [
       './plugins/members',
       {

@@ -1,7 +1,7 @@
 const path = require('node:path');
 const {createMDXLoaderRule} = require('@docusaurus/mdx-loader');
 const {addTrailingPathSeparator, normalizeUrl} = require('@docusaurus/utils');
-const {loadMembers} = require('./content');
+const {loadMembers, collectMemberPosts} = require('./content');
 
 module.exports = async function membersPlugin(context, options) {
   const {siteDir, siteConfig} = context;
@@ -28,7 +28,11 @@ module.exports = async function membersPlugin(context, options) {
     loadContent() {
       return loadMembers({siteDir, baseUrl: siteConfig.baseUrl});
     },
-    async contentLoaded({content: members, actions: {createData, addRoute}}) {
+    async allContentLoaded({allContent, actions: {createData, addRoute}}) {
+      const members = allContent?.['tdsg-members']?.default ?? [];
+      const blogPosts = allContent?.['docusaurus-plugin-content-blog']?.default?.blogPosts ?? [];
+      const {postsByAuthor, authorPages} = collectMemberPosts(blogPosts);
+
       const membersData = await createData('members.json', JSON.stringify(members));
       addRoute({
         path: normalizeUrl([siteConfig.baseUrl, 'members', '/']),
@@ -38,7 +42,12 @@ module.exports = async function membersPlugin(context, options) {
       });
 
       for (const member of members) {
-        const memberData = await createData(`member-${member.id}.json`, JSON.stringify(member));
+        const memberPayload = {
+          ...member,
+          posts: postsByAuthor.get(member.id) ?? [],
+          authorPageUrl: authorPages.get(member.id) ?? null,
+        };
+        const memberData = await createData(`member-${member.id}.json`, JSON.stringify(memberPayload));
         addRoute({
           path: member.permalink,
           component: '@site/src/components/Members/Profile',

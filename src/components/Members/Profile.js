@@ -3,6 +3,7 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import MDXContent from '@theme/MDXContent';
 import MemberAvatar from './Avatar';
+import RecentPosts from './RecentPosts';
 import styles from './styles.module.css';
 
 export default function MemberProfile({member, content: Content}) {
@@ -31,6 +32,7 @@ export default function MemberProfile({member, content: Content}) {
             <p className={styles.empty}>这位成员还没有填写个人介绍。</p>
           )}
         </article>
+        <RecentPosts posts={member.posts} authorPageUrl={member.authorPageUrl} />
       </main>
     </Layout>
   );
